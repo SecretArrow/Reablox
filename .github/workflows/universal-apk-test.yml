@@ -373,8 +373,11 @@ jobs:
           # export_presets.cfg, image emulator .android/ (qcow2 >1GB), android/.
           git checkout -- export_presets.cfg 2>/dev/null || true
           git reset -q -- export_presets.cfg 2>/dev/null || true
-          git add -A -- ':!apk' ':!artifacts-api*' ':!tools/apk-tester/artifacts*' \
-            ':!.android' ':!.android/**' ':!android' ':!android/**' ':!release-shot-*'
+          # git runner baru: pathspec '!android' yang cocok dengan .gitignore
+          # kini error 'paths are ignored' (exit 1) -> add polos + unstage selektif.
+          git add -A
+          git reset -q -- apk 'artifacts-api*' tools/apk-tester/artifacts* \
+            .android android 'release-shot-*' export_presets.cfg 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no source changes to push"
           else
